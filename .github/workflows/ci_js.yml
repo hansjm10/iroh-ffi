@@ -71,10 +71,15 @@ jobs:
         with:
           node-version: 24.9.0
           package-manager-cache: false
-      - name: Install exact cargo-make
-        run: cargo install --locked --version 0.37.24 cargo-make
+      # Match ci.yml and ci_swift.yml: never rely on the shared runner's
+      # ~/.cargo/bin, which can hold a stale or Intel cargo-make. Install the
+      # pinned version from source into a job-scoped root and invoke it directly.
+      - name: Install isolated native cargo-make
+        run: |
+          cargo install cargo-make --version 0.37.24 --locked --root "$RUNNER_TEMP/volt-js-tools"
+          "$RUNNER_TEMP/volt-js-tools/bin/cargo-make" make --version
       - name: cargo make test-js
-        run: cargo make test-js
+        run: '"$RUNNER_TEMP/volt-js-tools/bin/cargo-make" make test-js'
 
   build:
     needs: authorize-ref
